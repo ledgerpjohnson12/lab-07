@@ -25,45 +25,69 @@ evals<-read.csv("data/evals.csv", row.names=1)
 
 ```{r viz-score}
 # add code here
+ggplot(data = evals,
+       mapping = aes(x=score))+
+  geom_histogram(binwidth = 0.1)
 ```
 
-*Add your other details and narratives here.*
+The distribution is skewed to the right. Students tend to be more positive towards courses.
 
 2.  Visualize and describe the relationship between `score` and `bty_avg` using `geom_point()` to represent the data. 
 
 ```{r scatterplot}
 # add code here
+ggplot(data = evals,
+       mapping = aes(
+         x = score,
+         y = bty_avg
+       )) +
+  geom_jitter() + 
+  labs(
+    x = "Professor evaluation score:(1) very unsatisfactory - (5) excellent",
+    y = "Average beauty rating of professor"
+  )
 ```
 
-*Add your narrative and other details here.*
+Jitter adds random noise to points to make them more reflective of the data. The original scatter plot makes it seem as if there is not correlation between bty_avg and rating.
 
 # Exercise 2: Simple Linear regression with a numerical predictor
 
 1. Fit a linear model called `score_bty_fit` to predict average professor evaluation `score` from average beauty rating (`bty_avg`). Print the regression output using `tidy()`.
 
-```{r fit-score_bty_fit, eval = FALSE}
+```{r fit-score_bty_fit}
 # remove eval = FALSE from the code chunk options after filling in the blanks
 score_bty_fit <- linear_reg() %>%
   set_engine("lm") %>%
-  fit(___ ~ ___, data = ___)
+  fit(score ~ bty_avg, data = evals)
 ```
 
 ```{r tidy-score_bty_fit, eval = FALSE}
 # remove eval = FALSE from the code chunk options after filling in the blanks
-tidy(___)
+tidy(score_bty_fit)
 ```
 
-*Add your linear model here. Don't worry too much about notation, you can use things like score-hat.*
+y = 3.8803 + 0.0666x 
 
 2. Plot the data again using `geom_jitter()`, and add the regression line.
 
 ```{r viz-score_bty_fit,eval=FALSE}
 # add your plot here. Hint, you can add the regression line using geom_smooth()
+ggplot(data = evals,
+       mapping = aes(
+         x = score,
+         y = bty_avg
+       )) +
+  geom_jitter() + 
+  labs(
+    x = "Professor evaluation score:(1) very unsatisfactory - (5) excellent",
+    y = "Average beauty rating of professor"
+  )+ 
+  geom_smooth(method = "lm")
 ```
 
 3. Interpret the slope of the linear model in context of the data.
 
-*Add your interpretation here*
+Since the slop is positive generally as scores increase so does the beauty average.
 
 4. Interpret the intercept of the linear model in context of the data. Comment on whether or not the intercept makes sense in this context.
 
@@ -73,10 +97,10 @@ tidy(___)
 
 ```{r R2, eval = FALSE}
 # remove eval = FALSE from the code chunk options after filling in the blanks
-glance(___)$___
+glance(score_bty_fit)$r.squared
 ```
 
-*Add your interpretation here*
+this indicates a weak fit
 
 6. Make a plot of residuals vs. predicted values for the model above.
 
@@ -84,7 +108,14 @@ glance(___)$___
 # remove eval = FALSE from the code chunk options after filling in the blanks
 score_bty_aug <- augment(score_bty_fit$fit)
 
-ggplot(___) + ...
+ggplot(data = score_bty_aug, aes(.fitted, .resid)) + 
+  geom_jitter(aes(), color = "#E48957") +
+  geom_abline(slope = 0,
+              intercept = 0,
+              linetype = "dashed")
+
+
+
 ```
 
 # Exercise 3: Simple Linear regression with a categorical predictor
